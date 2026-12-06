@@ -65,6 +65,6 @@ pub fn part_two(path: &str) -> String {
 
 
 
-    let mut distance: i32 = calculate_distance(parts.concat(), waypoint_distance);
+    let distance: i32 = calculate_distance(parts.concat(), waypoint_distance);
     distance.to_string()
 }
