@@ -2,12 +2,13 @@ use crate::read_input_buffer;
 use std::collections::HashMap;
 use std::fmt::format;
 use std::fs::File;
-use std::io::{BufRead, BufReader};
+use std::io::{read_to_string, BufRead, BufReader};
 use std::iter::Map;
 use std::ops::Deref;
 
 pub fn to_collection(path: &str) -> Vec<(String, i32)> {
     let reader: BufReader<File> = read_input_buffer(path);
+
     let mut count: HashMap<String, i32> = HashMap::new();
     for line in reader.lines().filter_map(Result::ok) {
         let key: String = line;
