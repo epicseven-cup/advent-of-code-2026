@@ -3,6 +3,7 @@ use std::fmt::format;
 use crate::read_input;
 
 
+// a modular can be just caludlate this, overwrite this for part 2 but wahgtever
 fn distance_mapping(waypoint: Box<[&str]>) -> HashMap<&str, HashMap<&str, i32>> {
     let mut waypoint_distance: HashMap<&str, HashMap<&str, i32>> = HashMap::new();
 
