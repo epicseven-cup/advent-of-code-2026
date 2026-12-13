@@ -1,71 +1,67 @@
 use std::collections::HashMap;
 use std::fmt::format;
+use std::hash::Hash;
 use crate::read_input;
 
 
+const WAYPOINT_ORDER: [&str; 6] = ["r", "o", "y", "g", "b", "v"];
+
+
 // a modular can be just caludlate this, overwrite this for part 2 but wahgtever
-fn distance_mapping(waypoint: Box<[&str]>) -> HashMap<&str, HashMap<&str, i32>> {
-    let mut waypoint_distance: HashMap<&str, HashMap<&str, i32>> = HashMap::new();
+fn distance_mapping(waypoint: [&str;6]) -> HashMap<&str,  i32> {
+    let mut waypoint_distance = HashMap::new();
 
     for (i, value) in waypoint.iter().enumerate() {
-        let mut j: usize = (i + 1) % waypoint.len();
-        let mut distance_map = HashMap::new();
-        distance_map.insert(*value, waypoint.len() as i32);
-        let mut index = 1;
-
-        while j != i {
-            distance_map.insert(*waypoint.get(j).unwrap(), index);
-            j = (j + 1) % waypoint.len();
-            index += 1;
-        }
-
-        waypoint_distance.insert(value, distance_map);
+        waypoint_distance.insert(*value, i as i32);
     }
-
     waypoint_distance
 }
 
-fn calculate_distance(instruction: String, waypoint_distance: HashMap<&str, HashMap<&str, i32>>) -> i32 {
+fn get_total_distance(instruction: String) -> i32 {
 
     let mut letter= String::from("r");
     let mut distance = 0;
 
+    let distance_mapping = distance_mapping(WAYPOINT_ORDER);
     for c in instruction.chars() {
-        let v = waypoint_distance.get(letter.as_str()).unwrap().get(c.to_string().as_str()).unwrap();
-        distance += v;
+        distance += calculate_distance(letter, c.to_string(), &distance_mapping) as i32;
         letter = c.to_string();
     }
     distance
 }
 
+fn calculate_distance(start: String, end: String, mapping: &HashMap<&str, i32>) -> i32 {
+    let distance = ( mapping[end.as_str()] - mapping[start. as_str()] + mapping.len() as i32)  % mapping.len() as i32;
+    if (distance == 0 ){
+        mapping.len() as i32
+    } else {
+        distance
+    }
+}
+
+
 pub fn part_one(path: &str) -> String {
     // roygbv
-    let waypoint: [&str; 6] = ["r", "o", "y", "g", "b", "v"];
-
-    let waypoint_distance = distance_mapping(Box::from(waypoint));
 
     let instruction: String = read_input(path).concat();
-    let distance = calculate_distance(instruction, waypoint_distance);
+    let distance = get_total_distance(instruction);
 
     distance.to_string()
+}
+
+fn base_distance(to: &str) -> i32 {
+    calculate_distance(String::from("r"), to.to_string(), &distance_mapping(WAYPOINT_ORDER))
 }
 
 
 pub fn part_two(path: &str) -> String {
     let instructions: String = read_input(path).concat();
 
-
-
-    let waypoint: [&str; 6] = ["r", "o", "y", "g", "b", "v"];
-
-    let waypoint_distance: HashMap<&str, HashMap<&str, i32>> = distance_mapping(Box::from(waypoint));
-
     let mut parts: Vec<String> = instructions.split("").filter(|s| !s.is_empty()).map(|s| s.to_string()).collect();
-    parts.sort_by(|a, b| (-1 * waypoint_distance.get("r").unwrap().get(a.as_str()).unwrap()).cmp( &(-1 * waypoint_distance.get("r").unwrap().get(b.as_str()).unwrap())));
+    parts.sort_by(|a, b| (-1 * base_distance(a)).cmp( &(-1 * base_distance(b) )));
 
 
 
-
-    let distance: i32 = calculate_distance(parts.concat(), waypoint_distance);
+    let distance: i32 = get_total_distance(parts.concat());
     distance.to_string()
 }
